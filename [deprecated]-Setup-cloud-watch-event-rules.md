@@ -1,0 +1,25 @@
+## Setup cloud watch event rules
+- Setup cloudwatch event rules to forward service events to firehose for GuardDuty, Macie, IAM, Inspector
+  - https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#rules
+  - create rule
+  - Event Source
+    - Event pattern
+    - Service Name
+      - GuardDuty
+    - Event Type
+      - All
+  - Targets
+    - Add Target
+      - Kinesis Stream
+        - "awsDetonationLab-v72-FirehosedeliverystreamGuardDu-15YBFKIAFRMHU"
+      - Configure input
+        - Matched Event
+      - Create a new role for this specific resource
+        - keep default name, just add "GuardDuty" to the end of it
+  - configure details
+  - Name
+    - awsDetonationLab-v72-CloudWatchToKinesis-GuardDuty
+  - Description
+    - Put whatever you want here
+  - create rule
+reference: https://documentation.wazuh.com/current/amazon/installation.html
