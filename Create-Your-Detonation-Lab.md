@@ -61,3 +61,60 @@ Host windows
 ```
 
 For more details on configuring and connecting through bastion hosts you can check out [this article](https://aws.amazon.com/blogs/security/securely-connect-to-linux-instances-running-in-a-private-amazon-vpc/).
+
+
+# Setup RoyalTSX or your preferred client to use the bastion host as a secure gateway to tunnel RDP through SSH. 
+
+Select **File > New Document**
+
+Right Click your folder **Add > Credential > Credential**
+
+ * **Bastion Credentials**
+   ![bastion credentials](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/RoyalTSX-Config/5-bastion-%20credential.png "5-bastion-%20credential")
+   
+   In that same window, click **Private Key File**
+   
+   * **Bastion Key**
+   ![bastion key](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/RoyalTSX-Config/6-bastion-key.png "6-bastion-key")
+   
+   Back to your folder, **Right Click > Add > Secure Gateway**
+   
+   * **Secure Gateway Config**
+   ![secure gateway config](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/RoyalTSX-Config/7-secureGateway-config.png "7-secureGateway-config")
+   
+   In that same window, click **Credentials
+   
+   * **Secure Gateway Credentials**
+   ![secure gateway credentials](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/RoyalTSX-Config/8-secureGateway-credentials.png "8-secureGateway-credentials")
+   
+   Back out to your folder, **Right Click > Add > RDP Session**
+
+   * **RDP connection Settings** 
+   ![RDP connection Settings](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/RoyalTSX-Config/2-RDP-connnectionSettings.png "2-RDP-connnectionSettings")
+   
+   * **RDP Credentials**
+   ![RDP credentials](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/RoyalTSX-Config/3-RDP-credentials.png "3-RDP-credentials")
+   
+   * **RDP Secure Gateway**
+   ![RDP secure gateway](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/RoyalTSX-Config/4-RDP-secureGateway.png "4-RDP-secureGateway")
+   
+  
+   
+   When you're done, your Connections list should look like this. 
+   
+    **Example RoyalTSX required elemenets**
+   ![Example RoyalTSX required elemenets](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/RoyalTSX-Config/1-RoyalTSX-requiredDocument.png "1-RoyalTSX-requiredDocument")
+
+## Connect To redTeam Instance & Run GuardDuty Testing Script
+
+To connect to your redTeam instance, through your Bastion host, from a command prompt (this is where the **/.ssh/config** file you created back in Step 3 comes into play).
+
+`$ ssh redTeam`
+
+Once connected to the redTeam instance, there is a single script that you can run that will generate GuardDuty alerts:
+
+`$ ./guardduty_tester.sh` 
+
+This will initiate interaction between your redTeam and target EC2 instances, simulate attacks, and generate GuardDuty Findings.
+
+![GuardDutyFindings Example](https://github.com/sonofagl1tch/AWSDetonationLab/blob/master/images/guardDutyFindings-example.png "guardDutyFindings-example")
