@@ -1,0 +1,52 @@
+| Section       | Item Created | Child Item created | Description/Notes |
+| ------------- | :-----------| :-----------------| :-----------------|
+| AWSTemplateFormatVersion | versioning | 2010-09-09 | This versioning matters because it tells cloudformation the format of the data that will be used by the template and eases ingestion of it. |
+| Conditions | GovCloudCondition | AWS::Region | The optional Conditions section includes statements that define when a resource is created or when a property is defined. You might use conditions when you want to reuse a template that can create resources in different contexts, such as a test environment versus a production environment. |
+| Conditions | NATInstanceCondition | AWS::Region | The optional Conditions section includes statements that define when a resource is created or when a property is defined. You might use conditions when you want to reuse a template that can create resources in different contexts, such as a test environment versus a production environment. |
+| Conditions | NATGatewayCondition | AWS::Region | The optional Conditions section includes statements that define when a resource is created or when a property is defined. You might use conditions when you want to reuse a template that can create resources in different contexts, such as a test environment versus a production environment. |
+| Conditions | NVirginiaRegionCondition | AWS::Region | The optional Conditions section includes statements that define when a resource is created or when a property is defined. You might use conditions when you want to reuse a template that can create resources in different contexts, such as a test environment versus a production environment. |
+| Description | Description of template - high level | This template creates the basic VPC infrastructure for an isolated testing environment. It will deploy a bastion host into the public subnet for a single Availability Zone so we have a protected point of entry. It will then create a linux instance with some red team scripts & tools that operate against common applications that are created in the same private subnet. **WARNING** This template creates Amazon EC2 instance and related resources. You will be billed for the AWS resources used if you create a stack from this template. | This should be self explanitory |
+| Mappings | AMINameMap | <ul><li>Amazon-Linux-HVM</li><li>Windows-Server-2012</li></ul> | The optional Mappings section matches a key to a corresponding set of named values. For example, if you want to set values based on a region, you can create a mapping that uses the region name as a key and contains the values you want to specify for each specific region. You use the Fn::FindInMap intrinsic function to retrieve values in a map. |
+| Mappings | AWSAMIRegionMap | <ul><li>NATAMI</li><li>us-gov-west-1</li><li>AMI</li><li>ap-northeast-1</li><li>ap-northeast-2</li><li>ap-south-1</li><li>ap-southeast-1</li><li>ap-southeast-2</li><li>ca-central-1</li><li>eu-central-1</li><li>eu-west-1</li><li>eu-west-2</li><li>sa-east-1</li><li>us-east-1</li><li>us-east-2</li><li>us-west-1</li><li>us-west-2</li></ul> | The optional Mappings section matches a key to a corresponding set of named values. For example, if you want to set values based on a region, you can create a mapping that uses the region name as a key and contains the values you want to specify for each specific region. You use the Fn::FindInMap intrinsic function to retrieve values in a map. |
+| Mappings | Defaults | <ul><li>LogGroup - RetentionInDays - 1</li><li>Stream - ShardCount - 10</li><li>EventSourceMapping - BatchSize - 10000</li></ul> | This mappings section is used to set log retention, steam shard count, and event source batch size for all logs, streams, and batches unless otherwise manually specified |
+| Metadata | AWS::CloudFormation::Interface | ParameterGroups | Defines the grouping and ordering of input parameters when they are displayed in the AWS CloudFormation console. By default, the AWS CloudFormation console alphabetically sorts parameters by their logical ID. |
+| Metadata | AWS::CloudFormation::Interface | ParameterLabels | Defines the grouping and ordering of input parameters when they are displayed in the AWS CloudFormation console. By default, the AWS CloudFormation console alphabetically sorts parameters by their logical ID. |
+| Outputs | BastionIp | Elastic IP for Bastion | The optional Outputs section declares output values that you can import into other stacks (to create cross-stack references), return in response (to describe stack calls), or view on the AWS CloudFormation console. For example, you can output the S3 bucket name for a stack to make the bucket easier to find. In this example you will need this elastic IP for the Bastion host to connect to this environment. |
+| Outputs | RedTeamIp | Local IP for RedTeam Instance | The optional Outputs section declares output values that you can import into other stacks (to create cross-stack references), return in response (to describe stack calls), or view on the AWS CloudFormation console. For example, you can output the S3 bucket name for a stack to make the bucket easier to find.|
+| Parameters | AvailabilityZones | List<AWS::EC2::AvailabilityZone::Name> | Availability Zone to use for the subnets in the VPC. You can select many, but we just use 1 (the first). |
+| Parameters | KeyPairName | AWS::EC2::KeyPair::KeyName | Public/private key pairs allow you to securely connect to your instance after it launches |
+| Parameters | PrivateSubnetCIDR | AllowedPattern | CIDR block parameter must be in the form x.x.x.x/16-28. CIDR block for isolated private subnet. |
+| Parameters | PublicSubnetCIDR | AllowedPattern | CIDR block parameter must be in the form x.x.x.x/16-28. CIDR Block for the public DMZ subnet for secure administrative entry |
+| Parameters | RemoteAccessCIDR | AllowedPattern | CIDR block parameter must be in the form x.x.x.x/x. CIDR from which access to bastion is to be permitted |
+| Parameters | VPCCIDR | AllowedPattern | CIDR block parameter must be in the form x.x.x.x/16-28. CIDR Block for the VPC. |
+| Resources | <ul><li>BasicLinuxIAMRole</li><li>BasicWindowsIAMRole</li><li>BastionHostRole</li><li>RedTeamIAMRole</li><li>LambdaRole</li><li>CloudWatchToKinesis</li><li>FlowLogsToCloudWatch</li><li>firehostdeliveryRoleGuardDuty</li><li>firehostdeliveryRoleIAM</li><li>firehostdeliveryRoleInspector</li><li>firehostdeliveryRoleMacie</li></ul> | AWS::IAM::Role | Creates an AWS Identity and Access Management (IAM) role. Use an IAM role to enable applications running on an EC2 instance to securely access your AWS resources. | 
+| Resources | <ul><li>BasicLinuxInstanceProfile</li><li>BasicWindowsInstanceProfile</li><li>BastionHostProfile</li><li>RedTeamInstanceProfile</li></ul> | AWS::IAM::InstanceProfile | The AWS::IAM::InstanceProfile resource creates an AWS Identity and Access Management (IAM) instance profile that can be used with IAM roles for EC2 instances. | 
+| Resources | <ul><li>BasicLinuxNetInt</li><li>BasicWindowsNetInt</li><li>RedTeamNetInt</li><li>wazuhNetInt</li></ul> | AWS::EC2::NetworkInterface | Describes a network interface in an Elastic Compute Cloud (EC2) instance for AWS CloudFormation. This is provided in a list in the NetworkInterfaces property of AWS::EC2::Instance.| 
+| Resources | <ul><li>BasicLinuxSecurityGroup</li><li>BasicWindowsSecurityGroup</li><li>BastionSecurityGroup</li><li>NATInstanceSecurityGroup</li><li>RedTeamSecurityGroup</li><li>WazuhAgentTrafficSecurityGroup</li></ul> | AWS::EC2::SecurityGroup | Creates an Amazon EC2 security group. | 
+| Resources | <ul><li>BasicLinuxTarget</li><li>BasicWindowsTarget</li><li>NATInstance</li><li>RedTeam</li><li>wazuh</li></ul> | AWS::EC2::Instance | The AWS::EC2::Instance resource creates an EC2 instance. | 
+| Resources | BastionAutoScalingGroup | AWS::AutoScaling::AutoScalingGroup | | 
+| Resources | BastionLaunchConfiguration | AWS::AutoScaling::LaunchConfiguration | | 
+| Resources | <ul><li>BastionMainLogGroup</li><li>FlowLogs</li></ul> | AWS::Logs::LogGroup | | 
+| Resources | <ul><li>S3BucketVPCflow</li><li>S3BucketCloudTrail</li><li>S3BucketGuardDuty</li><li>S3BucketMacie</li><li>S3BucketIAM</li><li>S3BucketInspector</li></ul> | AWS::S3::Bucket | | 
+| Resources | DHCPOptions | AWS::EC2::DHCPOptions | | 
+| Resources | <ul><li>EIP</li><li>NATEIP</li></ul> | AWS::EC2::EIP | | 
+| Resources | InternetGateway | AWS::EC2::InternetGateway | | 
+| Resources | NATGateway | AWS::EC2::NatGateway | | 
+| Resources | <ul><li>PrivateSubnet</li><li>PublicSubnet</li></ul> | AWS::EC2::Subnet | | 
+| Resources | <ul><li>PrivateSubnetRoute</li><li>PublicSubnetRoute</li></ul> | AWS::EC2::Route | | 
+| Resources | <ul><li>PrivateSubnetRouteTable</li><li>PublicSubnetRouteTable</li></ul> | AWS::EC2::RouteTable | | 
+| Resources | <ul><li>PrivateSubnetRouteTableAssociation</li><li>PublicSubnetRouteTableAssociation</li></ul> | AWS::EC2::SubnetRouteTableAssociation | | 
+| Resources | SSHMetricFilter | AWS::Logs::MetricFilter | | 
+| Resources | VPC | AWS::EC2::VPC | | 
+| Resources | VPCDHCPOptionsAssociation | AWS::EC2::VPCDHCPOptionsAssociation | | 
+| Resources | VPCGatewayAttachment | AWS::EC2::VPCGatewayAttachment | | 
+| Resources | LogStream | AWS::Kinesis::Stream | | 
+| Resources | <ul><li>LambdaPolicy</li><li>CloudWatchToKinesisPolicy</li><li>firehosedeliveryPolicyGuardDuty</li><li>firehosedeliveryPolicyIAM</li><li>firehosedeliveryPolicyInspector</li><li>firehosedeliveryPolicyMacie</li><li>IamPolicyWazuhAccessS3</li></ul> | AWS::IAM::Policy | | 
+| Resources | KinesisToLambda | AWS::Lambda::EventSourceMapping | | 
+| Resources | MyFlowLog | AWS::EC2::FlowLog | | 
+| Resources | FlowLogFilter | AWS::Logs::SubscriptionFilter | | 
+| Resources | FlowLogUpload | AWS::Lambda::Function | | 
+| Resources | <ul><li>S3BucketPolicyCloudTrail</li><li>S3BucketPolicyGuardDuty</li><li>S3BucketPolicyMacie</li></ul> | AWS::S3::BucketPolicy | | 
+| Resources | detonationLabCloudTrail | AWS::CloudTrail::Trail | | 
+| Resources | <ul><li>FirehosedeliverystreamGuardDuty</li><li>FirehosedeliverystreamIAM</li><li>FirehosedeliverystreamInspector</li><li>FirehosedeliverystreamMacie</li></ul>| AWS::KinesisFirehose::DeliveryStream | | 
+| Resources | wazuhUser | AWS::IAM::User | | 
